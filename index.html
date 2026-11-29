@@ -62,6 +62,10 @@
             <button onclick="switchTab('explore')" id="tab-explore" class="tab-btn tab-inactive flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
               <i data-lucide="sparkles" class="w-4 h-4"></i><span>Explorar</span>
             </button>
+            <button onclick="switchTab('compare')" id="tab-compare" class="tab-btn tab-inactive flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+              <i data-lucide="scale" class="w-4 h-4"></i><span>Comparar</span>
+            </button>
+
           </nav>
 
           <div class="hidden xl:flex items-center gap-1.5">
@@ -110,11 +114,14 @@
   <script defer src="js/views/view-transfers.js"></script>
   <script defer src="js/views/view-calendar.js"></script>
   <script defer src="js/views/view-finance.js"></script>
+  <script defer src="js/views/view-compare.js"></script>
 
-<script defer src="js/explore.js"></script>
+  <script defer src="js/explore.js"></script>
+  <script defer src="js/models/destination-profile.js"></script>
   <script defer src="js/data.js"></script>
   <script defer src="js/price-index.js"></script>
   <script defer src="js/city-resolver.js"></script>
+  <script defer src="js/comparator.js"></script>
   <script defer src="js/engine.js"></script>
   <script defer src="js/charts.js"></script>
   <script defer src="js/map.js"></script>

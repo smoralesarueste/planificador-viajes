@@ -48,12 +48,18 @@ function createEmptyTripState(customConfig) {
         notes: "Vuelo o traslado final de regreso a casa."
       }
     },
-    // Comienza vacío para construir desde cero
+
     destinations: [],
     transfers: [],
     incomeEvents: [],
     extraExpenses: [],
-    optionalExcursions: []
+    optionalExcursions: [],
+    comparator: {
+      targetMonth: Number(startDate, slice(5,7)) || 1,
+      targetDays: 5, 
+      modelCategory: "Vacaciones", 
+      candidates: []
+    }
   };
 }
 

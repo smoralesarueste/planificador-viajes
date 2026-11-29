@@ -6,6 +6,7 @@ function renderAll() {
   renderHeaderAndAlerts();
   renderDashboard();
   renderExploreView();
+  if (typeof renderCompareView === "function") renderCompareView();
   renderDestinationsGrid();
   renderTransfersView();
   renderCalendarMonthPills();
