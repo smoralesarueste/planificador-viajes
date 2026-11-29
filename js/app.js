@@ -60,50 +60,95 @@ function deleteCurrentTrip() {
   saveTripsIndex(nextIndex);
   switchTrip(nextIndex[0].id);
 }
-
-// CRUD DESTINOS
 async function addDestinationFromGeo(geo, nights, modeCategory, budgetObj) {
   const pax = Math.max(1, Number(STATE.meta?.travelers) || 2);
+  const currency = STATE.meta?.currency || "USD";
   const n = Math.max(1, Math.round(Number(nights) || 3));
+  const mode = modeCategory || "Vacaciones";
   const id = "d_" + Date.now();
 
   let wikiData = { summary: "", photos: [], pois: [] };
+  let multInfo = { multiplier: geo.priceMultiplier || 1.0, label: geo.priceTierLabel || "Medio (1.00x)" };
+
   if (typeof CityResolver !== "undefined") {
     try {
+      if (!geo.priceMultiplier) multInfo = await CityResolver.resolveCityPriceMultiplier(geo);
       wikiData = await CityResolver.fetchWikiPoisAndPhotos(geo.city, geo.country, geo.lat, geo.lng);
     } catch (e) {}
   }
 
-  const defaultAloj = budgetObj?.aloj ?? (n * 55 * pax);
-  const defaultVida = budgetObj?.vida ?? (n * 30 * pax);
-  const defaultTransp = budgetObj?.transp ?? (n * 5 * pax);
-  const defaultOcio = budgetObj?.ocio ?? (n * 15 * pax);
+  const smartBudget = budgetObj || (typeof CityResolver !== "undefined"
+    ? await CityResolver.estimateSmartBudget({
+        nights: n,
+        pax,
+        multiplier: multInfo.multiplier,
+        modeCategory: mode,
+        currency
+      })
+    : { aloj: n * 55 * pax, vida: n * 30 * pax, transp: n * 5 * pax, ocio: n * 15 * pax });
 
   STATE.destinations.push({
     id,
     city: geo.city,
     country: geo.country,
+    countryCode: geo.countryCode || "",
+    population: geo.population || 0,
+    priceMultiplier: multInfo.multiplier,
+    priceTierLabel: multInfo.label,
     flag: geo.flag || "🌍",
     lat: geo.lat,
     lng: geo.lng,
     schengen: !!geo.schengen,
     nights: n,
-    mode: modeCategory || "Vacaciones",
-    modeCategory: modeCategory || "Vacaciones",
+    mode,
+    modeCategory: mode,
     status: "Estimado",
-    budget: { aloj: defaultAloj, vida: defaultVida, transp: defaultTransp, ocio: defaultOcio },
+    budget: smartBudget,
     prepaidAloj: false,
     prepaidDate: STATE.financialAssumptions.tripStartDate,
     summary: wikiData.summary || "",
     photos: wikiData.photos || [],
     pois: wikiData.pois || [],
     mustDos: (wikiData.pois || []).slice(0, 3).map(p => `${p.name}: ${p.note.slice(0, 110)}`),
-    remoteWorkNotes: modeCategory === "Trabajo remoto" ? "Base de trabajo remoto (L–V)." : "Estadía en modo libre / vacaciones.",
-    considerations: "Presupuesto inicial editable para " + pax + " viajero(s)."
+    remoteWorkNotes: mode === "Trabajo remoto" ? "Base de trabajo remoto (L–V)." : "Estadía en modo libre / vacaciones.",
+    considerations: `Índice de precios aplicado: ${multInfo.label} para ${pax} viajero(s).`
   });
 
   recomputeModel();
 }
+
+function updateDestinationNights(destId, val) {
+  const dest = STATE.destinations.find(d => d.id === destId);
+  if (!dest) return;
+  const oldNights = Math.max(1, Number(dest.nights) || 1);
+  const newNights = Math.max(1, Math.round(Number(val) || 1));
+  if (oldNights === newNights) return;
+
+  if (typeof CityResolver !== "undefined" && typeof CityResolver.rescaleBudgetForNewNights === "function") {
+    dest.budget = CityResolver.rescaleBudgetForNewNights(dest.budget, oldNights, newNights, dest.modeCategory);
+  }
+  dest.nights = newNights;
+  recomputeModel();
+}
+
+async function recalculateDestinationSmartBudget(destId) {
+  const dest = STATE.destinations.find(d => d.id === destId);
+  if (!dest || typeof CityResolver === "undefined") return;
+  const multInfo = dest.priceMultiplier
+    ? { multiplier: dest.priceMultiplier, label: dest.priceTierLabel }
+    : await CityResolver.resolveCityPriceMultiplier(dest);
+  dest.priceMultiplier = multInfo.multiplier;
+  dest.priceTierLabel = multInfo.label;
+  dest.budget = await CityResolver.estimateSmartBudget({
+    nights: dest.nights,
+    pax: Math.max(1, Number(STATE.meta?.travelers) || 2),
+    multiplier: multInfo.multiplier,
+    modeCategory: dest.modeCategory,
+    currency: STATE.meta?.currency || "USD"
+  });
+  recomputeModel();
+}
+
 
 function deleteDestination(destId) {
   if (!confirm("¿Eliminar este destino y sus excursiones asociadas?")) return;
@@ -151,13 +196,6 @@ function updateFixedMilestone(field, val) {
     STATE.financialAssumptions.fixedMilestone = { enabled: false, date: STATE.financialAssumptions.tripStartDate, label: "Hito fijo", requiredCountry: "" };
   }
   STATE.financialAssumptions.fixedMilestone[field] = val;
-  recomputeModel();
-}
-
-function updateDestinationNights(destId, val) {
-  const dest = STATE.destinations.find(d => d.id === destId);
-  if (!dest) return;
-  dest.nights = Math.max(1, Math.round(Number(val) || 1));
   recomputeModel();
 }
 
