@@ -1,3 +1,5 @@
+import { buildComparisonMatrix } from "./engine.js";
+
 // js/views/view-compare.js — Vista Comparador de Destinos
 document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
   <section id="view-compare" class="hidden space-y-6 animate-fade">
@@ -83,11 +85,11 @@ function handleComparatorCitySearch(query) {
   }
 
   cmpSearchTimer = setTimeout(async () => {
-    if (typeof CityResolver === "undefined") return;
+    if (!window.CityResolver) return;
     dropdown.innerHTML = `<div class="p-3 text-xs text-slate-500">Buscando ciudades...</div>`;
     dropdown.classList.remove("hidden");
     try {
-      cmpSearchCache = await CityResolver.searchCitiesOnline(query);
+      cmpSearchCache = await window.CityResolver.searchCitiesOnline(query);
       if (!cmpSearchCache.length) {
         dropdown.innerHTML = `<div class="p-3 text-xs text-slate-500">Sin resultados para "${query}"</div>`;
         return;
@@ -127,11 +129,11 @@ function toggleComparatorMonth(candId, bucket, monthNum) {
   });
 }
 
-function renderCompareView() {
+export function renderCompareView() {
   const container = document.getElementById("cmp-matrix-container");
-  if (!container || typeof DestinationComparator === "undefined") return;
+  if (!container) return;
 
-  const matrix = DestinationComparator.buildComparisonMatrix();
+  const matrix = buildComparisonMatrix();
   if (!matrix) return;
 
   const monthSel = document.getElementById("cmp-target-month");
@@ -139,7 +141,7 @@ function renderCompareView() {
   const modeSel = document.getElementById("cmp-mode-category");
   if (monthSel) monthSel.value = String(matrix.targetMonth);
   if (daysInp) daysInp.value = String(matrix.targetDays);
-  if (modeSel) modeSel.value = STATE.comparator?.modeCategory || "Vacaciones";
+  if (modeSel) modeSel.value = window.AppRuntime?.getState()?.comparator?.modeCategory || "Vacaciones";
 
   if (matrix.items.length === 0) {
     container.innerHTML = `
@@ -358,6 +360,12 @@ function renderCompareView() {
     </div>
   `;
 }
+
+// Puentes temporales para renderizado y atributos inline heredados.
+window.renderCompareView = renderCompareView;
+window.handleComparatorCitySearch = handleComparatorCitySearch;
+window.selectComparatorSearchResult = selectComparatorSearchResult;
+window.toggleComparatorMonth = toggleComparatorMonth;
 
 
 

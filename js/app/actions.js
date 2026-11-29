@@ -1,5 +1,25 @@
 // js/app.js — Controladores Interactivos, CRUD Completo e Import/Export
-function switchTab(tabId) {
+let compareFeaturePromise = null;
+const compareFeatureModuleUrl = new URL("../features/comparator/view.js", document.currentScript.src).href;
+
+async function switchTab(tabId) {
+  if (tabId === "compare" && !window.renderCompareView) {
+    if (window.location.protocol === "file:") {
+      alert("El Comparador usa módulos ES y no funciona al abrir index.html directamente. Abre http://localhost:8000 (servidor local del proyecto).");
+      return;
+    }
+    try {
+      compareFeaturePromise ||= import(compareFeatureModuleUrl);
+      await compareFeaturePromise;
+    } catch (error) {
+      compareFeaturePromise = null;
+      console.error("No se pudo cargar el Comparador", error);
+      alert(`No se pudo cargar el Comparador: ${error.message || error}. Revisa la consola del navegador.`);
+      return;
+    }
+  }
+
+  if (tabId === "compare") window.renderCompareView?.();
   activeTab = tabId;
   ["explore", "dashboard", "destinations", "transfers", "calendar", "finance", "compare"].forEach(id => {
     const view = document.getElementById(`view-${id}`);
@@ -32,13 +52,11 @@ function switchTab(tabId) {
 
 // MULTI-VIAJE
 function switchTrip(tripId) {
-  try {
-    const raw = localStorage.getItem(getActiveTripStorageKey(tripId));
-    if (!raw) return;
-    STATE = JSON.parse(raw);
-    selectedCalendarMonth = "all";
-    recomputeModel();
-  } catch (e) {}
+  const trip = TripRepository.loadTrip(tripId);
+  if (!trip) return;
+  STATE = trip;
+  selectedCalendarMonth = "all";
+  recomputeModel();
 }
 
 function createNewTripFromUI(cfg) {
@@ -48,16 +66,14 @@ function createNewTripFromUI(cfg) {
 }
 
 function deleteCurrentTrip() {
-  const index = loadTripsIndex();
+  const index = TripRepository.listTrips();
   if (index.length <= 1) {
     resetToDefaultModel();
     return;
   }
   if (!confirm(`¿Eliminar el viaje "${STATE.meta.name}" de este navegador?`)) return;
   const delId = STATE.meta.id;
-  localStorage.removeItem(getActiveTripStorageKey(delId));
-  const nextIndex = index.filter(t => t.id !== delId);
-  saveTripsIndex(nextIndex);
+  const nextIndex = TripRepository.deleteTrip(delId);
   switchTrip(nextIndex[0].id);
 }
 async function addDestinationFromGeo(geo, nights, modeCategory, budgetObj) {
@@ -464,3 +480,7 @@ window.addEventListener("DOMContentLoaded", () => {
   STATE = loadState();
   recomputeModel();
 });
+
+// Contrato temporal que permite a los módulos nuevos consultar el estado
+// sin depender de la variable global léxica STATE.
+window.AppRuntime = Object.freeze({ getState: () => STATE });

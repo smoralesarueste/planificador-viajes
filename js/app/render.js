@@ -6,7 +6,7 @@ function renderAll() {
   renderHeaderAndAlerts();
   renderDashboard();
   renderExploreView();
-  if (typeof renderCompareView === "function") renderCompareView();
+  window.renderCompareView?.();
   renderDestinationsGrid();
   renderTransfersView();
   renderCalendarMonthPills();
@@ -31,7 +31,7 @@ function injectTripToolbarControls() {
   }
   const sel = document.getElementById("trip-switcher-select");
   if (sel) {
-    const trips = loadTripsIndex();
+    const trips = TripRepository.listTrips();
     sel.innerHTML = trips.map(t => `<option value="${t.id}" ${t.id === STATE.meta.id ? "selected" : ""}>${t.name}</option>`).join("");
   }
 }

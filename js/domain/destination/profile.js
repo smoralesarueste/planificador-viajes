@@ -1,4 +1,4 @@
-class DestinationProfile {
+export class DestinationProfile {
   constructor(data = {}) {
     this.id = data.id || `dest-Date.now()-{Math.random().toString(36).slice(2, 6)}`;
     this.name = data.name || "Destino sin nombre";
@@ -84,3 +84,6 @@ class DestinationProfile {
     return new DestinationProfile(raw);
   }
 }
+
+// Compatibilidad temporal con los scripts clásicos que todavía consumen el modelo.
+window.DestinationProfile = DestinationProfile;
