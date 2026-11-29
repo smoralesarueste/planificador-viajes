@@ -1,0 +1,20 @@
+body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .glass-header { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0; }
+    .card-shadow { box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.05); }
+    .card-hover { transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04); }
+    .tab-active { background-color: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); }
+    .tab-inactive { color: #475569; background-color: transparent; }
+    .tab-inactive:hover { background-color: #f1f5f9; color: #0f172a; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+
+    .custom-map-pin { display: flex; align-items: center; justify-content: center; border-radius: 9999px; color: #ffffff; font-weight: 800; font-size: 11px; border: 2.5px solid #ffffff; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.32); transition: transform 0.15s ease; }
+    .custom-map-pin:hover { transform: scale(1.15); }
+    .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: 'Inter', system-ui, sans-serif; }
