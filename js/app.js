@@ -1,7 +1,7 @@
 // js/app.js — Controladores Interactivos, CRUD Completo e Import/Export
 function switchTab(tabId) {
   activeTab = tabId;
-  ["explore", "dashboard", "destinations", "transfers", "calendar", "finance"].forEach(id => {
+  ["explore", "dashboard", "destinations", "transfers", "calendar", "finance", "compare"].forEach(id => {
     const view = document.getElementById(`view-${id}`);
     const btn = document.getElementById(`tab-${id}`);
     if (!view || !btn) return;
@@ -371,6 +371,94 @@ function exportDailyCSV() {
   });
   downloadBlob("flujo_diario_viaje.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
 }
+
+// COMPARADOR DE DESTINOS
+async function addComparatorCandidateFromGeo(geo) {
+  if (typeof DestinationComparator === "undefined") return;
+  const cmp = DestinationComparator.ensureComparatorState();
+  if (cmp.candidates.length >= 4) {
+    alert("Puedes comparar hasta 4 destinos a la vez.");
+    return;
+  }
+  const profile = await DestinationComparator.createProfileFromGeo(geo);
+  cmp.candidates.push(profile);
+  recomputeModel();
+}
+
+function updateComparatorSettings(field, value) {
+  if (typeof DestinationComparator === "undefined") return;
+  const cmp = DestinationComparator.ensureComparatorState();
+  cmp[field] = value;
+  recomputeModel();
+}
+
+function updateComparatorCandidate(candId, updaterFn) {
+  if (typeof DestinationComparator === "undefined") return;
+  const cmp = DestinationComparator.ensureComparatorState();
+  const idx = cmp.candidates.findIndex(c => c.id === candId);
+  if (idx === -1) return;
+  const prof = DestinationProfile.fromJSON(cmp.candidates[idx]);
+  updaterFn(prof);
+  cmp.candidates[idx] = prof;
+  recomputeModel();
+}
+
+function removeComparatorCandidate(candId) {
+  if (typeof DestinationComparator === "undefined") return;
+  const cmp = DestinationComparator.ensureComparatorState();
+  cmp.candidates = cmp.candidates.filter(c => c.id !== candId);
+  recomputeModel();
+}
+
+function promoteCandidateToDestination(candId) {
+  if (typeof DestinationComparator === "undefined") return;
+  const cmp = DestinationComparator.ensureComparatorState();
+  const raw = cmp.candidates.find(c => c.id === candId);
+  if (!raw) return;
+
+  const prof = DestinationProfile.fromJSON(raw);
+  const pax = Math.max(1, Number(STATE.meta?.travelers) || 2);
+  const nights = Math.max(1, Number(cmp.targetDays) || prof.suggestedDuration.idealDays || 4);
+  const geo = prof.metaGeo || {};
+
+  STATE.destinations.push({
+    id: "d_" + Date.now(),
+    city: prof.name,
+    country: prof.country,
+    countryCode: geo.countryCode || "",
+    population: geo.population || 0,
+    priceMultiplier: geo.priceMultiplier || 1.0,
+    priceTierLabel: geo.priceTierLabel || "Medio (1.00x)",
+    flag: geo.flag || "🌍",
+    lat: geo.lat ?? null,
+    lng: geo.lng ?? null,
+    schengen: !!geo.schengen,
+    nights,
+    mode: cmp.modeCategory || "Vacaciones",
+    modeCategory: cmp.modeCategory || "Vacaciones",
+    status: "Estimado",
+    budget: {
+      aloj: Math.round(prof.dailyCosts.accommodation * nights * pax),
+      vida: Math.round(prof.dailyCosts.food * nights * pax),
+      transp: Math.round(prof.dailyCosts.localTransport * nights * pax),
+      ocio: Math.round(prof.dailyCosts.activities * nights * pax)
+    },
+    prepaidAloj: false,
+    prepaidDate: STATE.financialAssumptions.tripStartDate,
+    summary: geo.summary || "",
+    photos: geo.photos || [],
+    pois: geo.pois || [],
+    mustDos: prof.activities.highlights.slice(0, 4),
+    remoteWorkNotes: cmp.modeCategory === "Trabajo remoto" ? "Base de trabajo remoto (L–V)." : "Estadía en modo libre / vacaciones.",
+    considerations: [prof.seasonality.weatherSummary, prof.mobility.notes].filter(Boolean).join(" · ")
+  });
+
+  recomputeModel();
+  switchTab("destinations");
+}
+
+
+
 
 window.addEventListener("DOMContentLoaded", () => {
   STATE = loadState();
