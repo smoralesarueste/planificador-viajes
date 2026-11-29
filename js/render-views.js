@@ -340,22 +340,29 @@ function renderModalContent(destId) {
         </label>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-        <label class="p-3 rounded-xl bg-white border border-slate-200"><span class="text-slate-500 block">Alojamiento</span>
-          <input type="number" min="0" step="10" value="${d.budget.aloj}" onchange="updateDestinationBudget('${d.id}', 'aloj', this.value)" class="mt-1 w-full font-extrabold text-base border-b focus:outline-none" />
-        </label>
-        <label class="p-3 rounded-xl bg-white border border-slate-200"><span class="text-slate-500 block">Vida / Comida</span>
-          <input type="number" min="0" step="10" value="${d.budget.vida}" onchange="updateDestinationBudget('${d.id}', 'vida', this.value)" class="mt-1 w-full font-extrabold text-base border-b focus:outline-none" />
-        </label>
-        <label class="p-3 rounded-xl bg-white border border-slate-200"><span class="text-slate-500 block">Transp. Local</span>
-          <input type="number" min="0" step="5" value="${d.budget.transp}" onchange="updateDestinationBudget('${d.id}', 'transp', this.value)" class="mt-1 w-full font-extrabold text-base border-b focus:outline-none" />
-        </label>
-        <label class="p-3 rounded-xl bg-white border border-slate-200"><span class="text-slate-500 block">Ocio</span>
-          <input type="number" min="0" step="10" value="${d.budget.ocio}" onchange="updateDestinationBudget('${d.id}', 'ocio', this.value)" class="mt-1 w-full font-extrabold text-base border-b focus:outline-none" />
-        </label>
-        <div class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-indigo-600 text-white">
-          <span class="text-indigo-200 text-[11px] block">Total + Exc.</span>
-          <span class="text-lg font-extrabold">${fmtMoney(d.totalWithExcursions)}</span>
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-500">Nivel de precios estimado: <strong class="text-slate-800">${d.priceTierLabel || "Estándar"}</strong></span>
+          <button type="button" onclick="recalculateDestinationSmartBudget('${d.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold border border-indigo-200 transition">✨ Recalcular sugerido</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+          <label class="p-3 rounded-xl bg-white border border-slate-200"><span class="text-slate-500 block">Alojamiento</span>
+            <input type="number" min="0" step="10" value="${d.budget.aloj}" onchange="updateDestinationBudget('${d.id}', 'aloj', this.value)" class="mt-1 w-full font-extrabold text-base border-b focus:outline-none" />
+          </label>
+          <label class="p-3 rounded-xl bg-white border border-slate-200"><span class="text-slate-500 block">Vida / Comida</span>
+            <input type="number" min="0" step="10" value="${d.budget.vida}" onchange="updateDestinationBudget('${d.id}', 'vida', this.value)" class="mt-1 w-full font-extrabold text-base border-b focus:outline-none" />
+          </label>
+          <label class="p-3 rounded-xl bg-white border border-slate-200"><span class="text-slate-500 block">Transp. Local</span>
+            <input type="number" min="0" step="5" value="${d.budget.transp}" onchange="updateDestinationBudget('${d.id}', 'transp', this.value)" class="mt-1 w-full font-extrabold text-base border-b focus:outline-none" />
+          </label>
+          <label class="p-3 rounded-xl bg-white border border-slate-200"><span class="text-slate-500 block">Ocio</span>
+            <input type="number" min="0" step="10" value="${d.budget.ocio}" onchange="updateDestinationBudget('${d.id}', 'ocio', this.value)" class="mt-1 w-full font-extrabold text-base border-b focus:outline-none" />
+          </label>
+          <div class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-indigo-600 text-white">
+            <span class="text-indigo-200 text-[11px] block">Total + Exc.</span>
+            <span class="text-lg font-extrabold">${fmtMoney(d.totalWithExcursions)}</span>
+          </div>
         </div>
       </div>
 
@@ -367,7 +374,6 @@ function renderModalContent(destId) {
         ${d.prepaidAloj ? `<input type="date" value="${d.prepaidDate}" min="${MODEL.tripStartDate}" max="${MODEL.tripEndDate}" onchange="updateDestinationField('${d.id}', 'prepaidDate', this.value)" class="bg-white border border-indigo-300 rounded-lg px-2 py-1 font-bold" />` : ''}
       </div>
 
-      <!-- Excursiones de esta ciudad + Formulario para agregar nuevas -->
       <div class="space-y-2.5">
         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Excursiones y Paseos en ${d.city}</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -427,6 +433,9 @@ function openAddDestinationModal() {
         <button onclick="document.getElementById('add-destination-modal').remove()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-xs">✕</button>
       </div>
 
+
+
+
       <div class="flex gap-2">
         <input type="text" id="add-dest-search-input" placeholder="Ej: Kioto, Lisboa, Cusco, Tokio..." onkeydown="if(event.key==='Enter') runCityOnlineSearch()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
         <button onclick="runCityOnlineSearch()" id="add-dest-search-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Buscar</button>
@@ -472,7 +481,7 @@ async function runCityOnlineSearch() {
           <span class="text-2xl">${r.flag}</span>
           <div>
             <div class="font-bold text-slate-900">${r.city}, ${r.country}</div>
-            <div class="text-[11px] text-slate-500">${r.region ? r.region + " · " : ""}${r.schengen ? "Zona Schengen" : "No-Schengen"}</div>
+            <div class="text-[11px] text-slate-500">${r.region ? r.region + " · " : ""}${r.schengen ? "Schengen" : "No-Schengen"} · <strong class="text-indigo-700">💲 ${r.priceTierLabel || "1.0x"}</strong></div>
           </div>
         </div>
         <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold">+ Agregar</span>

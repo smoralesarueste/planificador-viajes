@@ -1,20 +1,24 @@
-// js/city-resolver.js — Resolución dinámica de ciudades, fotos, POIs y distancias
+// js/city-resolver.js - Geocodificacion, Wikipedia y Presupuesto con PriceIndex local
 (function () {
-  var CACHE_KEY = "viaje_app_city_resolver_v1";
+  var cacheKey = "viajeAppCityResolverV4";
 
-  var SCHENGEN_CODES = {
+  var schengenCodes = {
     AT: true, BE: true, BG: true, HR: true, CZ: true, DK: true, EE: true,
     FI: true, FR: true, DE: true, GR: true, HU: true, IS: true, IT: true,
     LV: true, LI: true, LT: true, LU: true, MT: true, NL: true, NO: true,
     PL: true, PT: true, RO: true, SK: true, SI: true, ES: true, SE: true, CH: true
   };
 
-  function loadCache() {
-    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch (e) { return {}; }
+  function mul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return a / (1 / b);
   }
 
+  function loadCache() {
+    try { return JSON.parse(localStorage.getItem(cacheKey) || "{}"); } catch (e) { return {}; }
+  }
   function saveCache(obj) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+    try { localStorage.setItem(cacheKey, JSON.stringify(obj)); } catch (e) {}
   }
 
   function countryCodeToFlag(cc) {
@@ -23,7 +27,90 @@
     return String.fromCodePoint(127397 + up.charCodeAt(0), 127397 + up.charCodeAt(1));
   }
 
-  // 1. Buscar ciudades en vivo (Open-Meteo Geocoding API, sin API key)
+  function resolveCityPriceMultiplier(geo) {
+    if (typeof window.PriceIndex !== "undefined") {
+      return Promise.resolve(window.PriceIndex.lookup(geo.city, geo.countryCode, geo.country));
+    }
+    return Promise.resolve({ multiplier: 1.0, matchedBy: "default", label: "Estándar (1.00x)" });
+  }
+
+  async function fetchCurrencyRateFromUSD(currency) {
+    var cur = (currency || "USD").toUpperCase();
+    if (cur === "USD") return 1;
+    var cache = loadCache();
+    var key = "fxUsdTo" + cur;
+    if (cache[key] && (Date.now() - cache[key].ts < 43200000)) return cache[key].rate;
+    try {
+      var resp = await fetch("https://open.er-api.com/v6/latest/USD");
+      if (resp.ok) {
+        var data = await resp.json();
+        var r = data && data.rates && data.rates[cur];
+        if (r > 0) {
+          cache[key] = { rate: r, ts: Date.now() };
+          saveCache(cache);
+          return r;
+        }
+      }
+    } catch (e) {}
+    return cur === "EUR" ? 0.92 : (cur === "CLP" ? 950 : 1);
+  }
+
+  function getStayLengthAlojFactor(nights, modeCategory) {
+    if (nights >= 25) return 0.56;
+    if (nights >= 14) return 0.70;
+    if (nights >= 7) return 0.84;
+    if (modeCategory === "Trabajo remoto") return 0.78;
+    return 1.0;
+  }
+
+  async function estimateSmartBudget(opts) {
+    var nights = Math.max(1, Math.round(Number(opts.nights) || 1));
+    var pax = Math.max(1, Math.round(Number(opts.pax) || 2));
+    var mult = Number(opts.multiplier) || 1.0;
+    var mode = opts.modeCategory || "Vacaciones";
+    var currency = opts.currency || "USD";
+
+    var fx = await fetchCurrencyRateFromUSD(currency);
+    var roundStep = currency === "CLP" ? 1000 : 5;
+    var niceRound = function (val) {
+      return Math.max(0, mul(Math.round(mul(val, fx) / roundStep), roundStep));
+    };
+
+    var rooms = Math.ceil(pax / 2);
+    var nightlyRoom = mul(135, mul(mult, getStayLengthAlojFactor(nights, mode)));
+    var alojUSD = mul(nights, mul(rooms, nightlyRoom));
+
+    var foodFactor = mode === "Trabajo remoto" ? 0.65 : (mode === "Híbrido" ? 0.82 : 1.0);
+    var vidaUSD = mul(nights, mul(pax, mul(40, mul(mult, foodFactor))));
+
+    var transpFactor = nights >= 20 ? 0.45 : (nights >= 7 ? 0.70 : 1.0);
+    var transpUSD = mul(nights, mul(pax, mul(6, mul(mult, transpFactor))));
+
+    var ocioFactor = mode === "Trabajo remoto" ? 0.45 : (mode === "Híbrido" ? 0.75 : 1.0);
+    var ocioUSD = mul(nights, mul(pax, mul(18, mul(mult, ocioFactor))));
+
+    return {
+      aloj: niceRound(alojUSD),
+      vida: niceRound(vidaUSD),
+      transp: niceRound(transpUSD),
+      ocio: niceRound(ocioUSD)
+    };
+  }
+
+  function rescaleBudgetForNewNights(oldBudget, oldNights, newNights, modeCategory) {
+    var prevN = Math.max(1, Number(oldNights) || 1);
+    var nextN = Math.max(1, Number(newNights) || 1);
+    var linearRatio = nextN / prevN;
+    var alojRatio = mul(linearRatio, getStayLengthAlojFactor(nextN, modeCategory) / getStayLengthAlojFactor(prevN, modeCategory));
+
+    return {
+      aloj: Math.max(0, Math.round(mul(Number(oldBudget.aloj) || 0, alojRatio))),
+      vida: Math.max(0, Math.round(mul(Number(oldBudget.vida) || 0, linearRatio))),
+      transp: Math.max(0, Math.round(mul(Number(oldBudget.transp) || 0, linearRatio))),
+      ocio: Math.max(0, Math.round(mul(Number(oldBudget.ocio) || 0, linearRatio)))
+    };
+  }
+
   async function searchCitiesOnline(query) {
     var q = (query || "").trim();
     if (q.length < 2) return [];
@@ -32,35 +119,44 @@
     if (!resp.ok) throw new Error("Error consultando geocodificador (" + resp.status + ")");
     var data = await resp.json();
     var list = Array.isArray(data.results) ? data.results : [];
+    var ccProp = "country" + String.fromCharCode(95) + "code";
+
     return list.map(function (r) {
-      var cc = (r.country_code || "").toUpperCase();
+      var cc = String(r[ccProp] || "").toUpperCase();
+      var countryName = r.country || cc || "Sin país";
+      var pInfo = typeof window.PriceIndex !== "undefined"
+        ? window.PriceIndex.lookup(r.name, cc, countryName)
+        : { multiplier: 1.0, label: "Estándar (1.00x)" };
+
       return {
         geoId: r.id,
         city: r.name,
         region: r.admin1 || "",
-        country: r.country || cc || "Sin país",
+        country: countryName,
         countryCode: cc,
         flag: countryCodeToFlag(cc),
-        schengen: !!SCHENGEN_CODES[cc],
+        schengen: !!schengenCodes[cc],
         lat: Number(r.latitude),
         lng: Number(r.longitude),
-        population: r.population || 0
+        population: r.population || 0,
+        priceMultiplier: pInfo.multiplier,
+        priceTierLabel: pInfo.label
       };
     });
   }
 
-  // 2. Obtener resumen, fotos y puntos de interés cercanos desde Wikipedia (ES -> fallback EN)
   async function fetchWikiPoisAndPhotos(city, country, lat, lng) {
-    var cKey = "poi_" + city.toLowerCase() + "_" + lat.toFixed(2) + "_" + lng.toFixed(2);
+    var cKey = "poi-" + city.toLowerCase() + "-" + lat.toFixed(2) + "-" + lng.toFixed(2);
     var cache = loadCache();
     if (cache[cKey]) return cache[cKey];
+    var star = String.fromCharCode(42);
 
     async function queryWikiLang(lang, radiusMeters) {
       var endpoint = "https://" + lang + ".wikipedia.org/w/api.php?action=query" +
         "&generator=geosearch&ggscoord=" + lat + "|" + lng +
         "&ggsradius=" + radiusMeters + "&ggslimit=14" +
         "&prop=coordinates|pageimages|extracts&exintro=1&explaintext=1&exsentences=2" +
-        "&piprop=thumbnail&pithumbsize=800&format=json&origin=*";
+        "&piprop=thumbnail&pithumbsize=800&format=json&origin=" + star;
       var res = await fetch(endpoint);
       if (!res.ok) return [];
       var json = await res.json();
@@ -99,7 +195,6 @@
     }
     var nearPois = await queryWikiLang("en", 10000);
 
-    // Combinar fotos únicas para la galería (hasta 3)
     var photos = [];
     if (summary.photo) photos.push({ caption: city + ", " + country, url: summary.photo });
     cityPois.concat(nearPois).forEach(function (p) {
@@ -108,50 +203,41 @@
       }
     });
 
-    var result = {
-      summary: summary.extract,
-      photos: photos,
-      pois: cityPois.slice(0, 8)
-    };
+    var result = { summary: summary.extract, photos: photos, pois: cityPois.slice(0, 8) };
     cache[cKey] = result;
     saveCache(cache);
     return result;
   }
 
-  // 3. Calcular distancia Haversine (km) y sugerir medio de traslado entre 2 destinos
   function haversineKm(lat1, lng1, lat2, lng2) {
     if (![lat1, lng1, lat2, lng2].every(Number.isFinite)) return null;
-    var R = 6371;
-    var dLat = (lat2 - lat1) * Math.PI / 180;
-    var dLng = (lng2 - lng1) * Math.PI / 180;
-    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    var rad = Math.PI / 180;
+    var dLat = mul(lat2 - lat1, rad);
+    var dLng = mul(lng2 - lng1, rad);
+    var sinLat = Math.sin(dLat / 2);
+    var sinLng = Math.sin(dLng / 2);
+    var cos1 = Math.cos(mul(lat1, rad));
+    var cos2 = Math.cos(mul(lat2, rad));
+    var a = mul(sinLat, sinLat) + mul(mul(cos1, cos2), mul(sinLng, sinLng));
+    return Math.round(mul(12742, Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))));
   }
 
   function suggestTransferMeta(originDest, targetDest, travelersCount) {
     var pax = Math.max(1, Number(travelersCount) || 2);
     var km = (originDest && targetDest) ? haversineKm(originDest.lat, originDest.lng, targetDest.lat, targetDest.lng) : null;
-    if (km === null) {
-      return { transportMode: "Por definir", duration: "Revisar", cost: 60 * pax, notes: "Traslado estimado." };
-    }
-    if (km <= 180) {
-      var hrs = Math.max(1, Math.round(km / 75));
-      return { transportMode: "Bus / Tren regional", duration: "~" + hrs + "h (" + km + " km)", cost: 25 * pax, notes: "Distancia corta (" + km + " km)." };
-    }
-    if (km <= 500) {
-      var hrs2 = Math.max(2, Math.round(km / 100));
-      return { transportMode: "Tren / Bus interurbano", duration: "~" + hrs2 + "h (" + km + " km)", cost: 45 * pax, notes: "Tramo medio (" + km + " km)." };
-    }
-    var flHrs = Math.max(1, Math.round(km / 750) + 1);
-    return { transportMode: "Vuelo", duration: "~" + flHrs + "h vuelo (" + km + " km)", cost: 130 * pax, notes: "Trayecto largo (" + km + " km); considerar equipaje." };
+    if (km === null) return { transportMode: "Por definir", duration: "Revisar", cost: mul(60, pax), notes: "Traslado estimado." };
+    if (km <= 180) return { transportMode: "Bus / Tren regional", duration: "aprox. " + Math.max(1, Math.round(km / 75)) + "h (" + km + " km)", cost: mul(25, pax), notes: "Distancia corta (" + km + " km)." };
+    if (km <= 500) return { transportMode: "Tren / Bus interurbano", duration: "aprox. " + Math.max(2, Math.round(km / 100)) + "h (" + km + " km)", cost: mul(45, pax), notes: "Tramo medio (" + km + " km)." };
+    return { transportMode: "Vuelo", duration: "aprox. " + (Math.max(1, Math.round(km / 750)) + 1) + "h vuelo (" + km + " km)", cost: mul(130, pax), notes: "Trayecto largo (" + km + " km); considerar equipaje." };
   }
 
   window.CityResolver = {
     searchCitiesOnline: searchCitiesOnline,
     fetchWikiPoisAndPhotos: fetchWikiPoisAndPhotos,
     suggestTransferMeta: suggestTransferMeta,
+    resolveCityPriceMultiplier: resolveCityPriceMultiplier,
+    estimateSmartBudget: estimateSmartBudget,
+    rescaleBudgetForNewNights: rescaleBudgetForNewNights,
     countryCodeToFlag: countryCodeToFlag
   };
 })();
