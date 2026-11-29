@@ -59,6 +59,9 @@
             <button onclick="switchTab('finance')" id="tab-finance" class="tab-btn tab-inactive flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
               <i data-lucide="trending-up" class="w-4 h-4"></i><span>Flujo & Simulador</span>
             </button>
+            <button onclick="switchTab('explore')" id="tab-explore" class="tab-btn tab-inactive flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+              <i data-lucide="sparkles" class="w-4 h-4"></i><span>Explorar</span>
+            </button>
           </nav>
 
           <div class="hidden xl:flex items-center gap-1.5">
@@ -108,7 +111,7 @@
   <script defer src="js/views/view-calendar.js"></script>
   <script defer src="js/views/view-finance.js"></script>
 
-  <!-- 2. Lógica y módulos de negocio -->
+<script defer src="js/explore.js"></script>
   <script defer src="js/data.js"></script>
   <script defer src="js/city-resolver.js"></script>
   <script defer src="js/engine.js"></script>
@@ -119,5 +122,6 @@
   <script defer src="js/photos.js"></script>
   <script defer src="js/city-map.js"></script>
   <script defer src="js/airbnb.js?v=6"></script>
+<script defer src="js/views/view-explore.js"></script>
 </body>
 </html>

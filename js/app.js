@@ -1,7 +1,7 @@
 // js/app.js — Controladores Interactivos, CRUD Completo e Import/Export
 function switchTab(tabId) {
   activeTab = tabId;
-  ["dashboard", "destinations", "transfers", "calendar", "finance"].forEach(id => {
+  ["explore", "dashboard", "destinations", "transfers", "calendar", "finance"].forEach(id => {
     const view = document.getElementById(`view-${id}`);
     const btn = document.getElementById(`tab-${id}`);
     if (!view || !btn) return;

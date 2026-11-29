@@ -5,6 +5,7 @@ function renderAll() {
   injectTripToolbarControls();
   renderHeaderAndAlerts();
   renderDashboard();
+  renderExploreView();
   renderDestinationsGrid();
   renderTransfersView();
   renderCalendarMonthPills();
