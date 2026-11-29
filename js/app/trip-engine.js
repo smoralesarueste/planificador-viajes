@@ -579,39 +579,11 @@ function recomputeModel() {
 
 // PERSISTENCE MULTI-VIAJE
 function saveState() {
-  if (!STATE || !STATE.meta?.id) return;
-  try {
-    localStorage.setItem(getActiveTripStorageKey(STATE.meta.id), JSON.stringify(STATE));
-    localStorage.setItem(ACTIVE_TRIP_ID_KEY, STATE.meta.id);
-    const index = loadTripsIndex();
-    const existing = index.find(t => t.id === STATE.meta.id);
-    if (existing) {
-      existing.name = STATE.meta.name;
-      existing.updatedAt = new Date().toISOString();
-    } else {
-      index.push({ id: STATE.meta.id, name: STATE.meta.name, updatedAt: new Date().toISOString() });
-    }
-    saveTripsIndex(index);
-  } catch (e) {}
+  if (STATE) TripRepository.saveTrip(STATE);
 }
 
 function loadState() {
-  try {
-    const activeId = localStorage.getItem(ACTIVE_TRIP_ID_KEY);
-    if (activeId) {
-      const raw = localStorage.getItem(getActiveTripStorageKey(activeId));
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.financialAssumptions && Array.isArray(parsed.destinations)) return parsed;
-      }
-    }
-    const index = loadTripsIndex();
-    if (index.length > 0) {
-      const rawFirst = localStorage.getItem(getActiveTripStorageKey(index[0].id));
-      if (rawFirst) return JSON.parse(rawFirst);
-    }
-  } catch (e) {}
-  return createEmptyTripState({ name: "Mi Nuevo Viaje" });
+  return TripRepository.loadActiveTrip() || createEmptyTripState({ name: "Mi Nuevo Viaje" });
 }
 
 function resetToDefaultModel() {

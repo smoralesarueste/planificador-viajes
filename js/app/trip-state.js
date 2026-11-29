@@ -1,8 +1,4 @@
 // js/data.js — Modelo en blanco desde cero + Gestor Multi-Viaje (Sin templates fijos)
-var TRIPS_INDEX_KEY = "viaje_builder_trips_index_v1";
-var ACTIVE_TRIP_ID_KEY = "viaje_builder_active_trip_v1";
-var TRIP_PREFIX = "viaje_builder_trip_";
-
 function todayPlusDaysISO(days) {
   var d = new Date();
   d.setDate(d.getDate() + days);
@@ -55,25 +51,10 @@ function createEmptyTripState(customConfig) {
     extraExpenses: [],
     optionalExcursions: [],
     comparator: {
-      targetMonth: Number(startDate, slice(5,7)) || 1,
+      targetMonth: Number(startDate.slice(5, 7)) || 1,
       targetDays: 5, 
-      modelCategory: "Vacaciones", 
+      modeCategory: "Vacaciones", 
       candidates: []
     }
   };
-}
-
-function loadTripsIndex() {
-  try {
-    var raw = localStorage.getItem(TRIPS_INDEX_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) { return []; }
-}
-
-function saveTripsIndex(list) {
-  try { localStorage.setItem(TRIPS_INDEX_KEY, JSON.stringify(list)); } catch (e) {}
-}
-
-function getActiveTripStorageKey(tripId) {
-  return TRIP_PREFIX + tripId;
 }

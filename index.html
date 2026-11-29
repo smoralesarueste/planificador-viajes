@@ -109,27 +109,25 @@
   <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importModelJSON(event)" />
 
   <!-- 1. Vistas HTML modulares -->
-  <script defer src="js/views/view-dashboard.js"></script>
-  <script defer src="js/views/view-destinations.js"></script>
-  <script defer src="js/views/view-transfers.js"></script>
-  <script defer src="js/views/view-calendar.js"></script>
-  <script defer src="js/views/view-finance.js"></script>
-  <script defer src="js/views/view-compare.js"></script>
+  <script defer src="js/features/dashboard/view.js"></script>
+  <script defer src="js/features/destinations/view.js"></script>
+  <script defer src="js/features/transfers/view.js"></script>
+  <script defer src="js/features/calendar/view.js"></script>
+  <script defer src="js/features/finance/view.js"></script>
+  <script defer src="js/features/explore/view.js"></script>
 
-  <script defer src="js/explore.js"></script>
-  <script defer src="js/models/destination-profile.js"></script>
-  <script defer src="js/data.js"></script>
-  <script defer src="js/price-index.js"></script>
-  <script defer src="js/city-resolver.js"></script>
-  <script defer src="js/comparator.js"></script>
-  <script defer src="js/engine.js"></script>
-  <script defer src="js/charts.js"></script>
-  <script defer src="js/map.js"></script>
-  <script defer src="js/render-views.js"></script>
-  <script defer src="js/app.js"></script>
-  <script defer src="js/photos.js"></script>
-  <script defer src="js/city-map.js"></script>
-  <script defer src="js/airbnb.js"></script>
-<script defer src="js/views/view-explore.js"></script>
+  <script defer src="js/features/explore/catalog.js"></script>
+  <script defer src="js/infrastructure/persistence/trip-repository.js"></script>
+  <script defer src="js/app/trip-state.js"></script>
+  <script defer src="js/infrastructure/cities/price-index.js"></script>
+  <script defer src="js/infrastructure/cities/city-resolver.js"></script>
+  <script defer src="js/app/trip-engine.js"></script>
+  <script defer src="js/features/dashboard/charts.js"></script>
+  <script defer src="js/features/destinations/route-map.js"></script>
+  <script defer src="js/app/render.js"></script>
+  <script defer src="js/app/actions.js"></script>
+  <script defer src="js/features/destinations/photos.js"></script>
+  <script defer src="js/features/destinations/city-map.js"></script>
+  <script defer src="js/infrastructure/integrations/airbnb.js"></script>
 </body>
 </html>
