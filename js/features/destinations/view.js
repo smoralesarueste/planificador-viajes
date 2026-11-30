@@ -6,12 +6,12 @@ document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
         <p class="text-xs sm:text-sm text-slate-500">Agrega nuevas paradas o abre cualquier tarjeta para editar gastos, noches, excursiones, ver atractivos y buscar alojamientos.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+        <div class="inline-flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-1 custom-scrollbar">
           <button onclick="setDestFilter('zone', 'all')" data-fg="zone" data-fv="all" class="dest-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">Todos</button>
           <button onclick="setDestFilter('zone', 'Schengen')" data-fg="zone" data-fv="Schengen" class="dest-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Schengen</button>
           <button onclick="setDestFilter('zone', 'No-Schengen')" data-fg="zone" data-fv="No-Schengen" class="dest-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">No-Schengen</button>
         </div>
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+        <div class="inline-flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-1 custom-scrollbar">
           <button onclick="setDestFilter('mode', 'all')" data-fg="mode" data-fv="all" class="dest-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">Todas</button>
           <button onclick="setDestFilter('mode', 'Trabajo remoto')" data-fg="mode" data-fv="Trabajo remoto" class="dest-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Trabajo Remoto</button>
           <button onclick="setDestFilter('mode', 'Vacaciones')" data-fg="mode" data-fv="Vacaciones" class="dest-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Vacaciones</button>
@@ -37,7 +37,7 @@ document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
         </div>
       </div>
       <div class="relative">
-        <div id="destinations-map" class="w-full h-[380px] sm:h-[440px] z-10"></div>
+        <div id="destinations-map" class="w-full h-[320px] sm:h-[440px] z-10"></div>
         <div id="map-active-banner" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto z-20 bg-slate-900/95 text-white backdrop-blur-md px-3.5 py-2.5 rounded-xl shadow-lg border border-white/15 text-xs max-w-md"></div>
       </div>
       <div class="px-4 sm:px-5 py-2.5 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">

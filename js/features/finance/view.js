@@ -87,8 +87,8 @@ document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
         </div>
         <span id="highest-burn-month-badge" class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold self-start"></span>
       </div>
-      <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <div class="touch-scroll custom-scrollbar">
+        <table class="w-full min-w-[980px] text-left border-collapse text-xs sm:text-sm">
           <thead>
             <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] tracking-wider border-b border-slate-200">
               <th class="py-3 px-4 font-semibold">Mes</th>
@@ -110,7 +110,7 @@ document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden">
-        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+        <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Calendario de Ingresos durante el Viaje</h3>
             <p class="text-xs text-slate-500">Define cuántos meses recibes ingresos y ajusta fechas puntuales si corresponde.</p>
@@ -122,7 +122,7 @@ document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
 
       <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden flex flex-col justify-between">
         <div>
-          <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Gastos Extraordinarios / Puntuales</h3>
               <p class="text-xs text-slate-500">Seguros de viaje, visados, equipamiento o eventos en fecha específica.</p>
@@ -146,14 +146,14 @@ document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
           <h3 class="text-base font-bold text-slate-900">Catálogo de Excursiones y Paseos Opcionales</h3>
           <p class="text-xs text-slate-500">Agrega paseos desde la ficha de cada destino y actívalos o desactívalos aquí para simular su impacto.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button onclick="toggleAllExcursions(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Activar todas</button>
           <button onclick="toggleAllExcursions(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Desactivar todas</button>
           <span id="excursions-badge-summary" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold"></span>
         </div>
       </div>
-      <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <div class="touch-scroll custom-scrollbar">
+        <table class="w-full min-w-[760px] text-left border-collapse text-xs sm:text-sm">
           <thead>
             <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] tracking-wider border-b border-slate-200">
               <th class="py-3 px-4 font-semibold text-center">Activa</th>

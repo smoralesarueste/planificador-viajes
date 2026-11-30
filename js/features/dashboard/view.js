@@ -63,8 +63,8 @@ document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
           <span id="table-schengen-pill"></span>
         </div>
       </div>
-      <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <div class="touch-scroll custom-scrollbar">
+        <table class="w-full min-w-[1080px] text-left border-collapse text-xs sm:text-sm">
           <thead>
             <tr class="bg-slate-50/90 text-slate-500 uppercase text-[11px] tracking-wider border-b border-slate-200">
               <th class="py-3 px-3 font-semibold"># / Orden</th>

@@ -164,7 +164,7 @@ export function renderCompareView() {
   const cols = matrix.items;
 
   container.innerHTML = `
-    <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-x-auto">
+    <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow touch-scroll custom-scrollbar">
       <table class="w-full text-left border-collapse min-w-[720px]">
         <thead>
           <tr class="border-b border-slate-200 bg-slate-50/70">

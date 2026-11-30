@@ -646,9 +646,9 @@ function renderCalendar() {
     if (calendarMode === "list" || tf !== "all") {
       return `
         <div class="bg-white rounded-2xl border overflow-hidden card-shadow">
-          <div class="px-5 py-3 bg-slate-900 text-white font-bold text-sm flex justify-between"><span>${mInfo?.label || mk}</span><span>Cierre: ${fmtMoney(mInfo?.endBalance || 0)}</span></div>
+          <div class="px-4 sm:px-5 py-3 bg-slate-900 text-white font-bold text-sm flex flex-wrap justify-between gap-1"><span>${mInfo?.label || mk}</span><span>Cierre: ${fmtMoney(mInfo?.endBalance || 0)}</span></div>
           <div class="divide-y">${mDays.map(d => `
-            <div onclick="openDestinationModal('${d.stayDest.id}')" class="px-4 py-2.5 hover:bg-slate-50 cursor-pointer flex justify-between items-center text-xs">
+            <div onclick="openDestinationModal('${d.stayDest.id}')" class="px-4 py-3 hover:bg-slate-50 cursor-pointer flex flex-col items-start gap-1 text-xs sm:flex-row sm:items-center sm:justify-between">
               <div><strong>${d.dowName} ${d.iso}</strong> · ${d.stayDest.flag} ${d.stayDest.city} <span class="px-1.5 py-0.5 rounded border ${d.badgeClass}">${d.dayModality}</span></div>
               <div><span class="text-rose-600 font-semibold">-${fmtMoney(d.expenses.total)}</span> · <strong>${fmtMoney(d.closingBalance)}</strong></div>
             </div>`).join("")}
@@ -658,7 +658,7 @@ function renderCalendar() {
     const pad = (mDays[0].dow + 6) % 7;
     return `
       <div class="bg-white rounded-2xl p-4 sm:p-6 border card-shadow space-y-3">
-        <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">${mInfo?.label || mk}</h3><span class="text-xs font-bold">Cierre: ${fmtMoney(mInfo?.endBalance || 0)}</span></div>
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2"><h3 class="font-bold">${mInfo?.label || mk}</h3><span class="text-xs font-bold">Cierre: ${fmtMoney(mInfo?.endBalance || 0)}</span></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2">
           ${'<div class="hidden lg:block bg-slate-50/50 rounded-xl border border-dashed min-h-[120px]"></div>'.repeat(pad)}
           ${mDays.map(d => `
