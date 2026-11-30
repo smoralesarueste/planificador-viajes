@@ -4,6 +4,7 @@ body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; c
     .card-hover { transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
     .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04); }
     .tab-active { background-color: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); }
+    .tab-btn { min-height: 40px; }
     .tab-inactive { color: #475569; background-color: transparent; }
     .tab-inactive:hover { background-color: #f1f5f9; color: #0f172a; }
     .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -18,3 +19,16 @@ body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; c
     .custom-map-pin:hover { transform: scale(1.15); }
     .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15); }
     .leaflet-popup-content { margin: 12px 14px; font-family: 'Inter', system-ui, sans-serif; }
+
+/* Desplazamiento horizontal nativo y fluido para tablas anchas en pantallas táctiles. */
+.touch-scroll { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.glass-header { padding-top: env(safe-area-inset-top, 0px); }
+.safe-modal { padding-top: max(1rem, env(safe-area-inset-top, 0px)); padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+summary::-webkit-details-marker { display: none; }
+
+@media (max-width: 640px) {
+  /* Evita el zoom automático de Safari al enfocar campos pequeños. */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  button, summary { touch-action: manipulation; }
+  .touch-scroll { margin-inline: -0.25rem; padding-inline: 0.25rem; }
+}

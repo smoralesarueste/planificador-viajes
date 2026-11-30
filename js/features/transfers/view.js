@@ -34,8 +34,8 @@ document.getElementById("app-views-root")?.insertAdjacentHTML("beforeend", `
         <h3 class="text-base font-bold text-slate-900">Secuencia de Traslados de la Ruta</h3>
         <p class="text-xs text-slate-500">Todos los importes representan el costo conjunto para el grupo de viajeros configurado. Puedes editar medio, duración, tarifa, estado o marcar pago anticipado.</p>
       </div>
-      <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <div class="touch-scroll custom-scrollbar">
+        <table class="w-full min-w-[900px] text-left border-collapse text-xs sm:text-sm">
           <thead>
             <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] tracking-wider border-b border-slate-200">
               <th class="py-3 px-3 font-semibold">#</th>
